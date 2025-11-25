@@ -9,6 +9,7 @@ from rich.progress import BarColumn, Progress, ProgressColumn, Text, TimeElapsed
 from tqdm.std import tqdm as std_tqdm
 import numpy as np
 import torch
+import concurrent.futures
 
 class ConfigDict(dict):
     def __init__(self, model_config_path=None, data_config_path=None, init_dict=None):
@@ -318,3 +319,19 @@ def to8b(img):
 
 def inverse_sigmoid(x):
     return torch.log(x/(1-x))
+
+
+##################################################
+def parallel_foreach(_func, _args_list, max_workers=8, show_tqdm=False):
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as executrer:
+        res_list = []
+        if show_tqdm:
+            from tqdm import tqdm
+            for res in tqdm(executrer.map(_func, _args_list), total=len(_args_list)):
+                res_list.append(res)
+        else:
+            for res in executrer.map(_func, _args_list):
+                res_list.append(res)
+    return res_list
+
+
